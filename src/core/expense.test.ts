@@ -190,7 +190,7 @@ describe("splitExpense with itemized method", () => {
 
     const total = balances.reduce(
       (sum, b) => Money.add(sum, b.amount),
-      Money.ZERO()
+      Money.ZERO(),
     );
     expect(total).toEqual(Money.ZERO());
   });

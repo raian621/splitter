@@ -44,7 +44,7 @@ function initializeState(
       splitMethod: "equal" as const,
       selectedParticipantIds: people.map((p) => p.id) as string[],
       itemAmounts: new Map([
-        [initialItem.id, initialItem.amount.formatCents().replace("$", "")],
+        [initialItem.id, initialItem.amount.formatCents("")],
       ]),
       feeValues: new Map([
         [initialFee.id, { type: "rate", value: initialFee.rate!.toString() }],
@@ -71,10 +71,7 @@ function initializeState(
       (id) => id !== expenseToEdit.payerId,
     ),
     itemAmounts: new Map(
-      items.map((item) => [
-        item.id,
-        item.amount.formatCents().replace("$", ""),
-      ]),
+      items.map((item) => [item.id, item.amount.formatCents("")]),
     ),
     feeValues: new Map(
       fees.map((fee) => [
@@ -84,7 +81,7 @@ function initializeState(
           value:
             fee.type === "rate"
               ? (fee.rate! * 100)!.toString()
-              : fee.amount!.formatCents().replace("$", ""),
+              : fee.amount!.formatCents(""),
         },
       ]),
     ),

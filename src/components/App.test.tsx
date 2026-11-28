@@ -122,7 +122,7 @@ describe("App", () => {
 
     const serialized = await serializeLedger(ledger);
     const url = new URL(window.location.href);
-    url.search = `?ledger=${encodeURIComponent(serialized)}`;
+    url.search = `?ledger=${encodeURIComponent(serialized.ledger)}&version=${encodeURIComponent(serialized.version)}`;
     window.history.replaceState({}, "", url.toString());
 
     render(<App />);

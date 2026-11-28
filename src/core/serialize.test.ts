@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { deserializeLedger, serializeLedger } from "./serialize";
+import {
+  deserializeLedger,
+  LATEST_LEDGER_SERIALIZATION_VERSION,
+  serializeLedger,
+} from "./serialize";
 import type { Ledger } from "./types";
 import { Money } from "./money";
 
@@ -22,7 +26,7 @@ const sampleLedger: Ledger = {
 
 describe("serializeLedger", () => {
   it("returns a URL-safe base64 string", async () => {
-    const serialized = await serializeLedger(sampleLedger);
+    const { ledger: serialized } = await serializeLedger(sampleLedger);
 
     expect(serialized).toBeTypeOf("string");
     expect(serialized).not.toContain("+");
@@ -34,8 +38,7 @@ describe("serializeLedger", () => {
     const emptyLedger: Ledger = { people: [], expenses: [] };
     const serialized = await serializeLedger(emptyLedger);
 
-    expect(serialized).toBeTypeOf("string");
-    expect(serialized.length).toBeGreaterThan(0);
+    expect(serialized.ledger.length).toBeGreaterThan(0);
   });
 
   it("handles unicode characters in names and descriptions", async () => {
@@ -150,13 +153,30 @@ describe("deserializeLedger", () => {
       })),
     };
 
-    const serialized = await serializeLedger(ledger);
+    const { ledger: serialized } = await serializeLedger(ledger);
     const uncompressed = JSON.stringify(ledger);
 
     expect(serialized.length).toBeLessThan(uncompressed.length);
   });
 
   it("throws when given invalid input", async () => {
-    await expect(deserializeLedger("not-valid-base64!!!")).rejects.toThrow();
+    await expect(
+      deserializeLedger({
+        ledger: "not-valid-base64!!!",
+        version: LATEST_LEDGER_SERIALIZATION_VERSION,
+      }),
+    ).rejects.toThrow();
+  });
+
+  it("throws when given invalid version", async () => {
+    const version = "fake_version_that_wont_ever_be_used";
+    await expect(
+      deserializeLedger({
+        ledger: "",
+        version,
+      }),
+    ).rejects.toThrow(
+      `No deserialization function found for ledger version "${version}"`,
+    );
   });
 });

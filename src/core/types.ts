@@ -49,3 +49,8 @@ export type Ledger = {
   people: Person[]; // The parties involved,
   expenses: Expense[]; // The expenses owed between parties.
 };
+
+export type VersionedSerializedLedger = {
+  version: string;
+  ledger: string;
+};

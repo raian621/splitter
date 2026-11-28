@@ -42,10 +42,14 @@ function App() {
     async function loadLedger() {
       const params = new URLSearchParams(window.location.search);
       const ledgerParam = params.get("ledger");
-      if (!ledgerParam) return;
+      const versionParam = params.get("version");
+      if (!ledgerParam || !versionParam) return;
 
       try {
-        const ledger = await deserializeLedger(ledgerParam);
+        const ledger = await deserializeLedger({
+          version: versionParam,
+          ledger: ledgerParam,
+        });
         if (cancelled) return;
         setPeople(Array.isArray(ledger.people) ? ledger.people : defaultPeople);
         setExpenses(Array.isArray(ledger.expenses) ? ledger.expenses : []);
@@ -149,7 +153,7 @@ function App() {
     const ledger: Ledger = { people, expenses };
     const serialized = await serializeLedger(ledger);
     const url = new URL(window.location.href);
-    url.search = `?ledger=${encodeURIComponent(serialized)}`;
+    url.search = `?ledger=${encodeURIComponent(serialized.ledger)}&version=${serialized.version}`;
 
     try {
       await navigator.clipboard.writeText(url.toString());

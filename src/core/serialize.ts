@@ -1,5 +1,7 @@
 import { Money } from "./money";
-import type { Ledger } from "./types";
+import type { Ledger, VersionedSerializedLedger } from "./types";
+
+export const LATEST_LEDGER_SERIALIZATION_VERSION = "0";
 
 async function compress(data: Uint8Array): Promise<Uint8Array> {
   const stream = new CompressionStream("gzip");
@@ -65,13 +67,38 @@ function base64UrlToBytes(base64url: string): Uint8Array {
   return Uint8Array.from(atob(base64), (m) => m.codePointAt(0)!);
 }
 
-export async function serializeLedger(ledger: Ledger): Promise<string> {
+export async function serializeLedger(
+  ledger: Ledger,
+): Promise<VersionedSerializedLedger> {
   const jsonBytes = new TextEncoder().encode(JSON.stringify(ledger));
   const compressed = await compress(jsonBytes);
-  return bytesToBase64Url(compressed);
+  return {
+    version: LATEST_LEDGER_SERIALIZATION_VERSION,
+    ledger: bytesToBase64Url(compressed),
+  };
 }
 
-export async function deserializeLedger(serialized: string): Promise<Ledger> {
+export async function deserializeLedger(
+  serialized: VersionedSerializedLedger,
+): Promise<Ledger> {
+  const { version, ledger: serializeLedger } = serialized;
+
+  let deserializationFn = null;
+  switch (version) {
+    case "0":
+      deserializationFn = deserializeLedgerV0;
+  }
+
+  if (deserializationFn === null) {
+    throw new Error(
+      `No deserialization function found for ledger version "${version}"`,
+    );
+  }
+
+  return await deserializationFn!(serializeLedger);
+}
+
+async function deserializeLedgerV0(serialized: string): Promise<Ledger> {
   const compressed = base64UrlToBytes(serialized);
   const jsonBytes = await decompress(compressed);
   const json = new TextDecoder().decode(jsonBytes);

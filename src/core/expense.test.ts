@@ -123,9 +123,9 @@ describe("computeBalancesFromExpenses", () => {
 
     const total = balances.reduce(
       (sum, b) => Money.add(sum, b.amount),
-      new Money(0, 0),
+      Money.ZERO(),
     );
-    expect(total).toEqual(Money.parse("0"));
+    expect(total).toEqual(Money.ZERO());
   });
 });
 
@@ -190,9 +190,9 @@ describe("splitExpense with itemized method", () => {
 
     const total = balances.reduce(
       (sum, b) => Money.add(sum, b.amount),
-      new Money(0, 0),
+      Money.ZERO()
     );
-    expect(total).toEqual(new Money(0, 0));
+    expect(total).toEqual(Money.ZERO());
   });
 
   it("handles a single consumer item with no fees", () => {

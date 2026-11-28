@@ -198,7 +198,7 @@ export function aggregateBalances(balances: Balance[]): Balance[] {
   const map = new Map<string, Money>();
 
   for (const balance of balances) {
-    const current = map.get(balance.personId) ?? new Money(0, 0);
+    const current = map.get(balance.personId) ?? Money.ZERO();
     map.set(balance.personId, Money.add(current, balance.amount));
   }
 

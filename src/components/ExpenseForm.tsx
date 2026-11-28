@@ -162,12 +162,15 @@ export function ExpenseForm({
   const updateFeeValue = (id: string, type: string, value: string) => {
     const feeValuesCopy = new Map(feeValues);
     feeValuesCopy.set(id, { type, value });
-    updateFee(id, {
-      type: type as "rate" | "amount",
-      rate: type === "rate" ? parseFloat(value) / 100 : undefined,
-      amount:
-        type === "amount" ? (Money.parse(value) ?? Money.ZERO()) : undefined,
-    });
+    switch (type) {
+      case "amount":
+        updateFee(id, { type, amount: Money.parse(value) ?? Money.ZERO() });
+        break;
+      case "rate":
+        const rate = parseFloat(value);
+        updateFee(id, { type, rate: Number.isNaN(rate) ? 0 : rate / 100 });
+        break;
+    }
     setFeeValues(feeValuesCopy);
   };
 

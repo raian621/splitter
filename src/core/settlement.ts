@@ -9,7 +9,6 @@ export function settleDebts(balances: Balance[]): Transaction[] {
     .map((b) => ({ ...b }))
     .sort((a, b) => Money.cmp(b.amount.abs(), a.amount.abs()));
 
-  // eslint-disable-next-line no-constant-condition
   while (true) {
     // Find a creditor (positive balance) and a debtor (negative balance)
     const creditorIndex = remaining.findIndex(
